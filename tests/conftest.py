@@ -51,6 +51,10 @@ def _install_astrbot_stub() -> None:
         def __init__(self, text="", **_kwargs):
             self.text = text
 
+    class Reply:
+        def __init__(self, id="", **_kwargs):
+            self.id = id
+
     class Logger:
         def debug(self, *_args, **_kwargs):
             pass
@@ -75,6 +79,7 @@ def _install_astrbot_stub() -> None:
     message_components = types.ModuleType("astrbot.api.message_components")
     message_components.Image = Image
     message_components.Plain = Plain
+    message_components.Reply = Reply
 
     event = types.ModuleType("astrbot.api.event")
     event.AstrMessageEvent = AstrMessageEvent

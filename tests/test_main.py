@@ -288,12 +288,17 @@ class TestParseUrl:
         assert plugin.OGParserPlugin._parse_url("https://example.com:abc/a") is None
 
 
-def _event_mock(platform_name: str = "aiocqhttp", session: str = "aiocqhttp:Group:1"):
+def _event_mock(
+    platform_name: str = "aiocqhttp",
+    session: str = "aiocqhttp:Group:1",
+    message_id: str = "",
+):
     return SimpleNamespace(
         unified_msg_origin=session,
         get_self_id=lambda: "self",
         get_sender_id=lambda: "sender",
         message_str="",
+        message_obj=SimpleNamespace(message_id=message_id),
         platform_meta=SimpleNamespace(name=platform_name),
         chain_result=lambda chain: chain,
     )
@@ -365,6 +370,46 @@ class TestOnMessageFlow:
         self._drain(p.on_message(event))
         # 第一次只抓取第 1 个链接，第 2 个链接不应被标记为已解析
         assert calls == [["https://a.com/1"], ["https://a.com/2"]]
+
+    def test_reply_quotes_trigger_message(self, monkeypatch):
+        p = self._plugin()
+
+        async def fake_fetch(urls):
+            return [
+                {
+                    "title": "标题",
+                    "description": "简介",
+                    "image": None,
+                    "site": "站点",
+                    "url": urls[0],
+                }
+            ], set()
+
+        monkeypatch.setattr(p, "_fetch_cards", fake_fetch)
+        event = _event_mock(message_id="42")
+        event.message_str = "https://a.com/x"
+        result = self._drain(p.on_message(event))
+        assert len(result) == 1
+        chain = result[0]
+        assert isinstance(chain[0], plugin.Comp.Reply)
+        assert chain[0].id == "42"
+        # 文字只包含标题与简介，站点名不再单独占一行
+        assert chain[1].text == "📄 标题\n简介"
+
+    def test_no_reply_without_message_id(self, monkeypatch):
+        p = self._plugin()
+
+        async def fake_fetch(urls):
+            return [
+                {"title": "标题", "description": "", "image": None, "site": "", "url": urls[0]}
+            ], set()
+
+        monkeypatch.setattr(p, "_fetch_cards", fake_fetch)
+        event = _event_mock()  # message_id 为空
+        event.message_str = "https://a.com/x"
+        result = self._drain(p.on_message(event))
+        assert len(result) == 1
+        assert isinstance(result[0][0], plugin.Comp.Plain)
 
     def test_qq_official_card_trimmed(self, monkeypatch):
         p = self._plugin()

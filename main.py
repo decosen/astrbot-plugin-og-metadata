@@ -543,6 +543,9 @@ class OGParserPlugin(Star):
         images_left = QQ_OFFICIAL_IMAGE_LIMIT if qq_official else None
 
         chain = []
+        reply = self._reply_component(event)
+        if reply is not None:
+            chain.append(reply)
         for index, og in enumerate(cards):
             title = _truncate(og["title"], max_title)
             site = _truncate(og["site"], max_title)
@@ -553,14 +556,22 @@ class OGParserPlugin(Star):
             lines.append(f"📄 {headline}")
             if desc:
                 lines.append(desc)
-            if site and site != headline:
-                lines.append(f"🌐 {site}")
             chain.append(Comp.Plain(_truncate("\n".join(lines), text_limit)))
             if og.get("image") is not None and (images_left is None or images_left > 0):
                 chain.append(og["image"])
                 if images_left is not None:
                     images_left -= 1
         return chain
+
+    @staticmethod
+    def _reply_component(event: AstrMessageEvent | None) -> Comp.Reply | None:
+        """引用触发本次预览的原消息；拿不到消息 ID 时返回 None。"""
+        if event is None:
+            return None
+        message_id = getattr(getattr(event, "message_obj", None), "message_id", None)
+        if message_id is None or message_id == "":
+            return None
+        return Comp.Reply(id=str(message_id))
 
     def _config_int(self, key: str, default: int, minimum: int = 0) -> int:
         """读取整数配置；0 是有效值（如“不限制”“不去重”），不能当成未设置。"""
