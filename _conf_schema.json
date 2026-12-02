@@ -1,0 +1,76 @@
+{
+  "max_urls_per_message": {
+    "description": "每条消息最多解析的链接数",
+    "type": "int",
+    "default": 3,
+    "hint": "0 表示消息中的所有链接都解析并合并为一条卡片消息；大于 0 时只解析前几个链接"
+  },
+  "dedupe_seconds": {
+    "description": "相同链接的去重时间窗口（秒）",
+    "type": "int",
+    "default": 30,
+    "hint": "同一链接在窗口内再次出现时不再重复解析，避免同一条链接被反复刷屏；0 表示不去重"
+  },
+  "request_timeout": {
+    "description": "抓取超时时间（秒）",
+    "type": "int",
+    "default": 10,
+    "hint": "小于 1 的值会按 1 秒处理"
+  },
+  "max_content_size_kb": {
+    "description": "最大读取的页面大小（KB）",
+    "type": "int",
+    "default": 512,
+    "hint": "超过该大小的 HTML 会被截断后再解析，避免处理过大的页面"
+  },
+  "send_image": {
+    "description": "发送预览图",
+    "type": "bool",
+    "default": true,
+    "hint": "是否随卡片发送 og:image 预览图"
+  },
+  "max_image_size_kb": {
+    "description": "预览图大小上限（KB）",
+    "type": "int",
+    "default": 1024,
+    "hint": "超过该大小的预览图会被跳过，避免占用过多流量"
+  },
+  "max_description_length": {
+    "description": "简介最大长度（字符）",
+    "type": "int",
+    "default": 200,
+    "hint": "超过该长度的 og:description 会被截断；0 表示不截断"
+  },
+  "max_title_length": {
+    "description": "标题 / 站点名最大长度（字符）",
+    "type": "int",
+    "default": 100,
+    "hint": "超过该长度的标题或站点名会被截断；0 表示不截断"
+  },
+  "ignore_command_messages": {
+    "description": "忽略指令消息",
+    "type": "bool",
+    "default": true,
+    "hint": "忽略以 / 或 ! 开头的消息，避免解析指令参数里的链接"
+  },
+  "ignore_domains": {
+    "description": "忽略的域名列表",
+    "type": "list",
+    "items": {
+      "type": "string"
+    },
+    "default": [],
+    "hint": "命中这些域名（含子域名）的链接不会被解析，例如 example.com"
+  },
+  "allow_private_addresses": {
+    "description": "允许抓取内网地址",
+    "type": "bool",
+    "default": false,
+    "hint": "开启后允许解析 localhost、局域网 IP 等地址。默认关闭以防止 SSRF；仅在确有需要时开启"
+  },
+  "user_agent": {
+    "description": "抓取时使用的 User-Agent",
+    "type": "string",
+    "default": "Mozilla/5.0 (compatible; AstrBotOGParser/1.1)"
+  }
+}

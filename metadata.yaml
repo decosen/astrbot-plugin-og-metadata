@@ -1,0 +1,10 @@
+name: astrbot_plugin_og_metadata
+display_name: OG 链接预览
+desc: 自动解析消息中的每一个链接，抓取 Open Graph 信息并回复链接预览卡片
+short_desc: 消息中的链接自动生成 OG 预览卡片
+version: v1.1.0
+author: detoledo
+repo: https://github.com/decosen/astrbot-plugin-og-metadata
+astrbot_version: ">=4.30.0"
+support_platforms:
+  - aiocqhttp
